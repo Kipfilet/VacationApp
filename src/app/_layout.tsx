@@ -1,10 +1,36 @@
-import { DarkTheme, DefaultTheme, ThemeProvider, Tabs } from 'expo-router';
+import type { ComponentProps } from 'react';
+import { Tabs } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useColorScheme, View, Text, StyleSheet } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
+import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { AppProvider, useApp } from '@/context/AppContext';
+
+type IoniconsName = ComponentProps<typeof Ionicons>['name'];
+
+function TabIcon({
+  sfSymbol,
+  ioniconsName,
+  color,
+  size,
+}: {
+  sfSymbol: SFSymbol;
+  ioniconsName: IoniconsName;
+  color: string;
+  size: number;
+}) {
+  return (
+    <SymbolView
+      name={sfSymbol}
+      size={size}
+      tintColor={color}
+      fallback={<Ionicons name={ioniconsName} size={size} color={color} />}
+    />
+  );
+}
 
 function AppHeader() {
   const { settings } = useApp();
@@ -21,6 +47,7 @@ function AppHeader() {
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  const insets = useSafeAreaInsets();
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AppProvider>
@@ -30,7 +57,7 @@ export default function TabLayout() {
             header: () => <AppHeader />,
             tabBarActiveTintColor: '#4f46e5',
             tabBarInactiveTintColor: '#6b7280',
-            tabBarStyle: styles.tabBar,
+            tabBarStyle: [styles.tabBar, { height: 56 + insets.bottom, paddingBottom: insets.bottom + 8 }],
             tabBarLabelStyle: styles.tabLabel,
           }}
         >
@@ -39,11 +66,7 @@ export default function TabLayout() {
             options={{
               title: 'Overzicht',
               tabBarIcon: ({ color, size }) => (
-                <SymbolView
-                  name={{ ios: 'house.fill', android: 'home', web: 'home' }}
-                  size={size}
-                  tintColor={color}
-                />
+                <TabIcon sfSymbol="house.fill" ioniconsName="home" color={color} size={size} />
               ),
             }}
           />
@@ -52,11 +75,7 @@ export default function TabLayout() {
             options={{
               title: 'Countdown',
               tabBarIcon: ({ color, size }) => (
-                <SymbolView
-                  name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }}
-                  size={size}
-                  tintColor={color}
-                />
+                <TabIcon sfSymbol="calendar" ioniconsName="calendar" color={color} size={size} />
               ),
             }}
           />
@@ -65,11 +84,7 @@ export default function TabLayout() {
             options={{
               title: 'Instellingen',
               tabBarIcon: ({ color, size }) => (
-                <SymbolView
-                  name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }}
-                  size={size}
-                  tintColor={color}
-                />
+                <TabIcon sfSymbol="gearshape.fill" ioniconsName="settings" color={color} size={size} />
               ),
             }}
           />
@@ -78,15 +93,10 @@ export default function TabLayout() {
             options={{
               title: 'About',
               tabBarIcon: ({ color, size }) => (
-                <SymbolView
-                  name={{ ios: 'info.circle.fill', android: 'info', web: 'info' }}
-                  size={size}
-                  tintColor={color}
-                />
+                <TabIcon sfSymbol="info.circle.fill" ioniconsName="information-circle" color={color} size={size} />
               ),
             }}
           />
-          <Tabs.Screen name="explore" options={{ href: null }} />
         </Tabs>
       </AppProvider>
     </ThemeProvider>
@@ -123,8 +133,6 @@ const styles = StyleSheet.create({
   tabBar: {
     backgroundColor: '#ffffff',
     borderTopColor: '#e5e7eb',
-    height: 64,
-    paddingBottom: 8,
   },
   tabLabel: {
     fontSize: 11,

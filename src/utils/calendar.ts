@@ -1,5 +1,5 @@
 import { Alert, Platform } from 'react-native';
-import * as Calendar from 'expo-calendar/legacy';
+import * as Calendar from 'expo-calendar';
 import { parseDutchDate } from './holidays';
 
 async function getCalendarId(): Promise<string | null> {

@@ -37,7 +37,7 @@ export default function AboutScreen() {
             <Text style={styles.infoLabel}>Project</Text>
             <Text style={styles.infoValue}>Deltion Holiday App</Text>
             <Text style={styles.infoValue}>
-              Een mobiele applicatie die schoolvakanties toont voor verschillende regio's in Nederland.
+              Een mobiele applicatie die schoolvakanties toont voor verschillende regio&apos;s in Nederland.
             </Text>
           </View>
         </View>

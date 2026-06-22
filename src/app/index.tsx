@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
   Platform,
   Modal,
+  Alert,
   useWindowDimensions,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -20,7 +21,6 @@ import {
   formatISOToNL,
   formatDateNL,
   toISO,
-  parseDutchDate,
   parseRangeToStartEnd,
   getHolidayName,
 } from '@/utils/holidays';
@@ -76,7 +76,7 @@ function DateField({ label, value, onChange }: DateFieldProps) {
                 value={tempDate}
                 mode="date"
                 display="spinner"
-                onValueChange={(_, d) => { setTempDate(d); }}
+                onChange={(_, d) => { if (d) setTempDate(d); }}
               />
             </View>
           </View>
@@ -98,11 +98,10 @@ function DateField({ label, value, onChange }: DateFieldProps) {
           value={tempDate}
           mode="date"
           display="default"
-          onValueChange={(_, d) => {
+          onChange={(event, d) => {
             setShowPicker(false);
-            onChange(d);
+            if (event.type === 'set' && d) onChange(d);
           }}
-          onDismiss={() => setShowPicker(false)}
         />
       )}
     </View>
@@ -136,6 +135,10 @@ export default function OverviewScreen() {
 
   const handleAddHoliday = () => {
     if (!newName.trim() || !newStart || !newEnd) return;
+    if (newStart > newEnd) {
+      Alert.alert('Ongeldige datums', 'De startdatum moet voor de einddatum liggen.');
+      return;
+    }
     addHoliday({ name: newName.trim(), startDate: toISO(newStart), endDate: toISO(newEnd) });
     setNewName('');
     setNewStart(null);
@@ -160,6 +163,10 @@ export default function OverviewScreen() {
 
   const saveEdit = () => {
     if (!editing?.startDate || !editing?.endDate) return;
+    if (editing.startDate > editing.endDate) {
+      Alert.alert('Ongeldige datums', 'De startdatum moet voor de einddatum liggen.');
+      return;
+    }
     modifyHoliday(overrideKey(editing.holidayType), toISO(editing.startDate), toISO(editing.endDate));
     setEditing(null);
   };
@@ -225,9 +232,9 @@ export default function OverviewScreen() {
           <DateField label="Einddatum" value={newEnd} onChange={setNewEnd} />
           <View style={styles.row}>
             <TouchableOpacity
-              style={[styles.btn, styles.btnPrimary, (!newName.trim() || !newStart || !newEnd) && styles.btnDisabled]}
+              style={[styles.btn, styles.btnPrimary, (!newName.trim() || !newStart || !newEnd || newStart > newEnd) && styles.btnDisabled]}
               onPress={handleAddHoliday}
-              disabled={!newName.trim() || !newStart || !newEnd}
+              disabled={!newName.trim() || !newStart || !newEnd || newStart > newEnd}
             >
               <Text style={styles.btnPrimaryText}>Opslaan</Text>
             </TouchableOpacity>
@@ -244,7 +251,7 @@ export default function OverviewScreen() {
       {customHolidays.length === 0 && (
         <View style={styles.emptyBox}>
           <Text style={styles.emptyText}>Je hebt nog geen eigen vakanties toegevoegd.</Text>
-          <Text style={styles.emptySubText}>Gebruik de knop "Toevoegen" om een persoonlijke vakantie toe te voegen.</Text>
+          <Text style={styles.emptySubText}>Gebruik de knop &quot;Toevoegen&quot; om een persoonlijke vakantie toe te voegen.</Text>
         </View>
       )}
 
@@ -307,7 +314,7 @@ export default function OverviewScreen() {
           });
           if (!hasUpcoming) return null;
           return (
-            <View key={index} style={styles.hiddenCard}>
+            <View key={`${index}-hidden`} style={styles.hiddenCard}>
               <Text style={styles.hiddenText}>{getHolidayName(holiday.type)} — verborgen</Text>
               <TouchableOpacity onPress={() => resetHoliday(key)}>
                 <Text style={styles.resetText}>Standaard herstellen</Text>
@@ -317,7 +324,7 @@ export default function OverviewScreen() {
         }
 
         return (
-          <View key={index} style={[styles.card, isModified && styles.modifiedCard]}>
+          <View key={`${index}-visible`} style={[styles.card, isModified && styles.modifiedCard]}>
             <View style={styles.cardRow}>
               <View style={styles.titleRow}>
                 <Text style={styles.holidayTitle}>{getHolidayName(holiday.type)}</Text>
@@ -363,9 +370,9 @@ export default function OverviewScreen() {
                 />
                 <View style={styles.row}>
                   <TouchableOpacity
-                    style={[styles.btn, styles.btnPrimary, (!editing.startDate || !editing.endDate) && styles.btnDisabled]}
+                    style={[styles.btn, styles.btnPrimary, (!editing.startDate || !editing.endDate || editing.startDate > editing.endDate) && styles.btnDisabled]}
                     onPress={saveEdit}
-                    disabled={!editing.startDate || !editing.endDate}
+                    disabled={!editing.startDate || !editing.endDate || editing.startDate > editing.endDate}
                   >
                     <Text style={styles.btnPrimaryText}>Datums opslaan</Text>
                   </TouchableOpacity>
